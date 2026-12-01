@@ -21,15 +21,16 @@ export type Database = {
           id: string
           kind: string
           origin_id: string
-          payload: Json
+          payload: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           call_id: string
           created_at?: string
           id?: string
           kind: string
           origin_id: string
-          payload: Json
+          payload: NonNullable<Json>
         }
         Update: {
           call_id?: string
@@ -37,7 +38,7 @@ export type Database = {
           id?: string
           kind?: string
           origin_id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -59,6 +60,7 @@ export type Database = {
           id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           answered_at?: string | null
           callee_id: string
@@ -91,6 +93,7 @@ export type Database = {
           owner_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           contact_id: string
           created_at?: string
@@ -122,6 +125,7 @@ export type Database = {
           id: string
           member_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_id: string
@@ -151,6 +155,7 @@ export type Database = {
           note_id: string
           reaction: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           created_at?: string
@@ -187,6 +192,7 @@ export type Database = {
           media_seconds: number | null
           media_url: string | null
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body?: string
@@ -231,6 +237,7 @@ export type Database = {
           owner_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -254,6 +261,7 @@ export type Database = {
           note_id: string
           reaction: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           created_at?: string
@@ -291,6 +299,7 @@ export type Database = {
           media_url: string | null
           read_at: string | null
         }
+        ComputedFields: never
         Insert: {
           addressee_id: string
           author_id: string
@@ -330,6 +339,7 @@ export type Database = {
           last_name: string
           talkloop_number: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -356,6 +366,7 @@ export type Database = {
           endpoint: string
           p256dh: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           auth_key: string
