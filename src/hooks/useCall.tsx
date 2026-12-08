@@ -1,5 +1,7 @@
 import { notifyParty } from "@/lib/alerts";
 import { primeAudio, startRinging, stopRinging } from "@/lib/ringtone";
+import { alertsSilenced, SILENCE_EVENT } from "@/lib/alert-preferences";
+import { useAlertSounds } from "@/hooks/useAlertSounds";
 import {
   createContext,
   useCallback,
@@ -39,6 +41,22 @@ const RTC_CONFIG: RTCConfiguration = {
 
 export function CallProvider({ children }: { children: ReactNode }) {
   const { account } = useAuth();
+  useAlertSounds(account?.id);
+  const [silenced, setSilenced] = useState(false);
+  useEffect(() => {
+    const sync = () => {
+      const next = alertsSilenced();
+      if (next) stopRinging();
+      setSilenced(next);
+    };
+    sync();
+    window.addEventListener(SILENCE_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(SILENCE_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
   const [phase, setPhase] = useState<CallPhase>("idle");
   const [party, setParty] = useState<PublicProfile | null>(null);
   const [callId, setCallId] = useState<string | null>(null);
@@ -303,11 +321,11 @@ export function CallProvider({ children }: { children: ReactNode }) {
 
   /* Ringtone / ringback */
   useEffect(() => {
-    if (phase === "incoming") startRinging("incoming");
+    if (phase === "incoming" && !silenced) startRinging("incoming");
     else if (phase === "dialing") startRinging("outgoing");
     else stopRinging();
     return () => stopRinging();
-  }, [phase]);
+  }, [phase, silenced]);
 
   useEffect(() => primeAudio(), []);
 

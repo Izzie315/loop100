@@ -1,7 +1,7 @@
 # Roadmap
 
-- [in progress] Repair device alert registration and notification delivery
-- [in progress] Add per-device silence control for background alerts and in-app sounds
+- [done] Repair device registration: prompt from the tap, preserve registrations, check saved endpoints, report provider failures
+- [done] Add per-device silence control for background alerts and in-app sounds; verified registration and restore with a test account
 - [blocked: physical device and OS permission required] Verify locked-screen banners and sounds; muted volume cannot be overridden by a web app
 
 - [in progress] Repair receiver access to every photo in an attachment stack

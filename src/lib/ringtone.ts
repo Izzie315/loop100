@@ -1,6 +1,9 @@
 // Synthesized ringtone (incoming) and ringback (outgoing) using Web Audio.
+import { alertsSilenced } from "@/lib/alert-preferences";
 let ctx: AudioContext | null = null;
 let timer: number | null = null;
+const tones = new Set<OscillatorNode>();
+let lastDing = 0;
 
 function audio() {
   if (!ctx) {
@@ -19,6 +22,10 @@ export function primeAudio() {
   };
   window.addEventListener("pointerdown", unlock, { once: true });
   window.addEventListener("keydown", unlock, { once: true });
+  return () => {
+    window.removeEventListener("pointerdown", unlock);
+    window.removeEventListener("keydown", unlock);
+  };
 }
 
 function tone(freqs: number[], start: number, dur: number, vol: number) {
@@ -34,6 +41,8 @@ function tone(freqs: number[], start: number, dur: number, vol: number) {
     o.type = "sine";
     o.frequency.value = f;
     o.connect(g);
+    tones.add(o);
+    o.onended = () => { tones.delete(o); o.disconnect(); };
     o.start(start);
     o.stop(start + dur);
   }
@@ -41,6 +50,7 @@ function tone(freqs: number[], start: number, dur: number, vol: number) {
 
 export function startRinging(mode: "incoming" | "outgoing") {
   stopRinging();
+  if (mode === "incoming" && alertsSilenced()) return;
   try {
     const play = () => {
       const t = audio().currentTime + 0.05;
@@ -61,5 +71,16 @@ export function startRinging(mode: "incoming" | "outgoing") {
 export function stopRinging() {
   if (timer !== null) window.clearInterval(timer);
   timer = null;
+  for (const o of tones) { try { o.stop(); } catch { /* already stopped */ } }
+  tones.clear();
   navigator.vibrate?.(0);
+}
+
+export function playDing() {
+  if (alertsSilenced() || Date.now() - lastDing < 250) return;
+  lastDing = Date.now();
+  try {
+    const t = audio().currentTime + 0.02;
+    tone([880, 1320], t, 0.22, 0.12);
+  } catch { /* device audio is unavailable */ }
 }

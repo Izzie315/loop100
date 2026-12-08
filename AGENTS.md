@@ -13,3 +13,5 @@
 - Private attachment reads authorize every referenced path in both legacy media fields and attachment arrays against note participation or group membership; never make the bucket public to repair rendering.
 - Conversation scrolling stays inside its own container and follows new content only when already near the bottom; media frames reserve space to prevent load-induced reading jumps.
 - First-visit preferences use shared pure helpers with regression tests; saved appearance choices override the default.
+- Keep push delivery in a server-only helper and verify device ownership for test alerts; private push credentials must not enter browser modules.
+- Notification silence is per-device, persisted for both the notification worker and foreground audio; unsubscribe that device when silenced because Safari cannot reliably honor silent banners, and register it again when restored; never claim web alerts can override operating-system volume, Focus, or permission settings.

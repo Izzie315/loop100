@@ -7,47 +7,12 @@ const input = z.object({
   id: z.string().uuid(),
 });
 
-type Alert = { title: string; body: string; tag: string; kind: string };
-
-async function pushTo(accountIds: string[], alert: Alert) {
-  if (accountIds.length === 0) return;
-  const raw = process.env["VAPID_PRIVATE_JWK"];
-  if (!raw) return;
-  const privateJWK = JSON.parse(raw);
-  const { buildPushHTTPRequest } = await import("@pushforge/builder");
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: rows } = await supabaseAdmin
-    .from("push_endpoints")
-    .select("endpoint, p256dh, auth_key")
-    .in("account_id", accountIds);
-  await Promise.all(
-    (rows ?? []).map(async (r) => {
-      try {
-        const req = await buildPushHTTPRequest({
-          privateJWK,
-          subscription: { endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth_key } },
-          message: {
-            payload: alert,
-            adminContact: "mailto:alerts@talkloop.app",
-            options: { urgency: "high", ttl: alert.kind === "call" ? 60 : 86400 },
-          },
-        });
-        const res = await fetch(req.endpoint, { method: "POST", headers: req.headers, body: req.body });
-        if (res.status === 404 || res.status === 410) {
-          await supabaseAdmin.from("push_endpoints").delete().eq("endpoint", r.endpoint);
-        }
-      } catch (e) {
-        console.error("push failed", e);
-      }
-    }),
-  );
-}
-
 export const raiseAlert = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => input.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    const { pushTo } = await import("@/lib/alerts.server");
     const { data: me } = await supabase
       .from("profiles")
       .select("first_name, last_name")
@@ -68,7 +33,7 @@ export const raiseAlert = createServerFn({ method: "POST" })
       await pushTo([n.addressee_id], {
         title: who,
         body: preview(n.body, !!n.media_url),
-        tag: `note-${userId}`,
+        tag: `note-${data.id}`,
         kind: "note",
       });
     } else if (data.kind === "loop") {
@@ -86,7 +51,7 @@ export const raiseAlert = createServerFn({ method: "POST" })
       await pushTo(ids, {
         title: g?.name ? `${who} · ${g.name}` : who,
         body: preview(n.body, !!n.media_url),
-        tag: `loop-${n.group_id}`,
+        tag: `loop-${data.id}`,
         kind: "note",
       });
     } else {
@@ -104,4 +69,17 @@ export const raiseAlert = createServerFn({ method: "POST" })
       });
     }
     return { ok: true };
+  });
+
+export const testDeviceAlert = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ endpoint: z.string().url() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: registration, error } = await context.supabase.from("push_endpoints")
+      .select("endpoint").eq("account_id", context.userId).eq("endpoint", data.endpoint).maybeSingle();
+    if (error || !registration) throw new Error("This device is not registered");
+    const { pushTo } = await import("@/lib/alerts.server");
+    return pushTo([context.userId], {
+      title: "TalkLoop", body: "Your test alert", kind: "note", tag: `test-${crypto.randomUUID()}`,
+    }, registration.endpoint);
   });
