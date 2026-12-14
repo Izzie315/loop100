@@ -148,7 +148,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
         return;
       }
       setActiveCall(data.id);
-      notifyParty("call", data.id);
+      notifyParty("call", data.id, account.id);
 
       try {
         const link = await buildLink();

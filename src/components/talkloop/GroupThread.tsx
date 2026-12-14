@@ -341,7 +341,7 @@ export function GroupThread({
       setDraft("");
       if (draftRef.current) draftRef.current.style.height = "";
       clearPending();
-      notifyParty("loop", (data as LoopNote).id);
+      notifyParty("loop", (data as LoopNote).id, meId);
       setNotes((prev) =>
         prev.some((n) => n.id === (data as LoopNote).id) ? prev : [...prev, data as LoopNote],
       );

@@ -24,7 +24,12 @@ export async function pushTo(accountIds: string[], alert: Alert, endpoint?: stri
           options: { urgency: "high", ttl: alert.kind === "call" ? 60 : 86400 },
         },
       });
-      const res = await fetch(req.endpoint, { method: "POST", headers: req.headers, body: req.body });
+      const res = await fetch(req.endpoint, {
+        method: "POST",
+        headers: req.headers,
+        body: req.body,
+        signal: AbortSignal.timeout(10_000),
+      });
       if (res.ok) { accepted++; return; }
       failed++;
       console.error("TalkLoop push provider rejected an alert", res.status);

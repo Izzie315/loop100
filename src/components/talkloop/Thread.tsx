@@ -324,7 +324,7 @@ export function Thread({ party, compact = false }: { party: PublicProfile; compa
       setDraft("");
       if (draftRef.current) draftRef.current.style.height = "";
       clearPending();
-      notifyParty("note", (data as Note).id);
+      notifyParty("note", (data as Note).id, meId);
       setNotes((prev) =>
         prev.some((n) => n.id === (data as Note).id) ? prev : [...prev, data as Note],
       );

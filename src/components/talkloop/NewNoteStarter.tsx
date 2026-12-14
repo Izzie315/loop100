@@ -84,7 +84,7 @@ export function NewNoteStarter({ onPick }: { onPick: (party: PublicProfile) => v
       toast.error("That note could not be delivered.");
       return;
     }
-    for (const row of (data ?? []) as { id: string }[]) notifyParty("note", row.id);
+    for (const row of (data ?? []) as { id: string }[]) notifyParty("note", row.id, account.id);
     toast.success(`Note delivered to ${picked.length} ${picked.length === 1 ? "person" : "people"}.`);
     const first = picked.length === 1 ? picked[0]! : null;
     reset();

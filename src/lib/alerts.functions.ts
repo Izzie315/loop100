@@ -22,6 +22,7 @@ export const raiseAlert = createServerFn({ method: "POST" })
 
     const preview = (body: string | null, hasMedia: boolean) =>
       body?.trim() ? body.trim().slice(0, 140) : hasMedia ? "Attachment" : "New note";
+    let delivery = { accepted: 0, failed: 0 };
 
     if (data.kind === "note") {
       const { data: n } = await supabase
