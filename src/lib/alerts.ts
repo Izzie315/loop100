@@ -1,6 +1,14 @@
 import { supabase } from "@/integrations/supabase/client";
 import { raiseAlert, testDeviceAlert } from "@/lib/alerts.functions";
 import { alertsSilenced, saveSilence } from "@/lib/alert-preferences";
+import {
+  addPendingAlert,
+  alertKey,
+  parseAlertOutbox,
+  removePendingAlert,
+  type AlertKind,
+  type PendingAlert,
+} from "@/lib/alert-outbox";
 
 export const VAPID_PUBLIC =
   "BEMdFFgD8xSgFemW-NaDKGxImHcuBUyYL9paHI-WH-8i7G2ZrtXWabFiM5f8h4HFRvYiN4f3bxJIh6uGcfs7qqE";

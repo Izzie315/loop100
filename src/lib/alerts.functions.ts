@@ -30,7 +30,7 @@ export const raiseAlert = createServerFn({ method: "POST" })
         .select("author_id, addressee_id, body, media_url")
         .eq("id", data.id)
         .maybeSingle();
-      if (!n || n.author_id !== userId || n.addressee_id === userId) return { ok: false };
+      if (!n || n.author_id !== userId || n.addressee_id === userId) return { ok: false, accepted: 0, failed: 0 };
       await pushTo([n.addressee_id], {
         title: who,
         body: preview(n.body, !!n.media_url),
@@ -43,7 +43,7 @@ export const raiseAlert = createServerFn({ method: "POST" })
         .select("author_id, group_id, body, media_url")
         .eq("id", data.id)
         .maybeSingle();
-      if (!n || n.author_id !== userId) return { ok: false };
+      if (!n || n.author_id !== userId) return { ok: false, accepted: 0, failed: 0 };
       const [{ data: g }, { data: members }] = await Promise.all([
         supabase.from("groups").select("name").eq("id", n.group_id).maybeSingle(),
         supabase.from("group_members").select("member_id").eq("group_id", n.group_id),
@@ -61,7 +61,7 @@ export const raiseAlert = createServerFn({ method: "POST" })
         .select("caller_id, callee_id, status")
         .eq("id", data.id)
         .maybeSingle();
-      if (!c || c.caller_id !== userId || c.status !== "ringing") return { ok: false };
+      if (!c || c.caller_id !== userId || c.status !== "ringing") return { ok: false, accepted: 0, failed: 0 };
       await pushTo([c.callee_id], {
         title: `${who} is calling`,
         body: "Tap to open TalkLoop and answer",

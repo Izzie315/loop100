@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { alertsSupported, enableAlerts, isInstalled, refreshAlerts, setAlertsSilenced, silenceAlerts, testAlerts } from "@/lib/alerts";
+import { alertsSupported, enableAlerts, flushAlertQueue, isInstalled, refreshAlerts, setAlertsSilenced, silenceAlerts, testAlerts } from "@/lib/alerts";
 import { alertsSilenced, SILENCE_EVENT } from "@/lib/alert-preferences";
 
 export function AlertsToggle() {
