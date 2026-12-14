@@ -36,13 +36,14 @@ function tone(freqs: number[], start: number, dur: number, vol: number) {
   g.gain.setValueAtTime(vol, start + dur - 0.03);
   g.gain.linearRampToValueAtTime(0, start + dur);
   g.connect(a.destination);
+  let remaining = freqs.length;
   for (const f of freqs) {
     const o = a.createOscillator();
     o.type = "sine";
     o.frequency.value = f;
     o.connect(g);
     tones.add(o);
-    o.onended = () => { tones.delete(o); o.disconnect(); };
+    o.onended = () => { tones.delete(o); o.disconnect(); remaining -= 1; if (remaining === 0) g.disconnect(); };
     o.start(start);
     o.stop(start + dur);
   }
@@ -55,12 +56,11 @@ export function startRinging(mode: "incoming" | "outgoing") {
     const play = () => {
       const t = audio().currentTime + 0.05;
       if (mode === "incoming") {
-        // classic double ring: brr-brr
-        tone([440, 480], t, 0.4, 0.25);
-        tone([440, 480], t + 0.6, 0.4, 0.25);
+        // A distinct telephone dial tone, at a consistent application gain.
+        tone([350, 440], t, 1.2, 0.18);
         navigator.vibrate?.([400, 200, 400]);
       } else {
-        tone([440, 480], t, 1.2, 0.08);
+        tone([350, 440], t, 1.2, 0.18);
       }
     };
     play();
@@ -81,6 +81,9 @@ export function playDing() {
   lastDing = Date.now();
   try {
     const t = audio().currentTime + 0.02;
-    tone([880, 1320], t, 0.22, 0.12);
+    // A clear, short ascending chime. OS volume still controls final loudness.
+    tone([660], t, 0.12, 0.18);
+    tone([880], t + 0.12, 0.12, 0.18);
+    tone([1320], t + 0.24, 0.22, 0.18);
   } catch { /* device audio is unavailable */ }
 }

@@ -15,3 +15,4 @@
 - First-visit preferences use shared pure helpers with regression tests; saved appearance choices override the default.
 - Keep push delivery in a server-only helper and verify device ownership for test alerts; private push credentials must not enter browser modules.
 - Notification silence is per-device, persisted for both the notification worker and foreground audio; unsubscribe that device when silenced because Safari cannot reliably honor silent banners, and register it again when restored; never claim web alerts can override operating-system volume, Focus, or permission settings.
+- Index reactions per update, memoize attachment stacks, and skip offscreen row rendering with remembered intrinsic sizes in both conversation views to reduce local rendering work without additional Cloud capacity.

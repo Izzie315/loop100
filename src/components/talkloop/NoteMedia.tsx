@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 
 import { cachedMediaUrl, signedMediaUrl } from "@/lib/signed-media";
 import { durationLabel } from "@/lib/talkloop";
@@ -8,7 +8,7 @@ import { RotateCw } from "lucide-react";
 
 export type MediaItem = { path: string; kind: string; seconds?: number | null };
 
-export function NoteMediaList({ items }: { items: MediaItem[] }) {
+export const NoteMediaList = memo(function NoteMediaList({ items }: { items: MediaItem[] }) {
   const [active, setActive] = useState(0);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
@@ -52,7 +52,10 @@ export function NoteMediaList({ items }: { items: MediaItem[] }) {
       </div>
     </div>
   );
-}
+}, (previous, next) => previous.items.length === next.items.length && previous.items.every((item, i) => {
+  const other = next.items[i];
+  return other?.path === item.path && other.kind === item.kind && other.seconds === item.seconds;
+}));
 
 export function NoteMedia({
   path,

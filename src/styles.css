@@ -261,6 +261,14 @@
   60% { transform: scale(1); }
 }
 
+.tl-note-row {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 88px;
+  /* Leave space for reactions outside the bubble's top edge. */
+  overflow-clip-margin: 20px;
+}
+.tl-note-row-media { contain-intrinsic-block-size: auto 300px; }
+
 .tl-react {
   animation: tl-pop-in 0.3s ease-out both;
 }

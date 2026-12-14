@@ -239,7 +239,7 @@ function TalkLoopApp() {
     <main className="tl-shell mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden px-3 pb-20 pt-4 md:max-w-5xl md:flex-row md:gap-8 md:px-8 md:pb-8 md:pt-10">
       {/* Desktop sidebar / mobile header */}
       <aside className="mb-5 md:mb-0 md:w-60 md:shrink-0">
-        <header className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-1 md:block">
+        <header className="flex min-w-0 flex-col items-start gap-2">
           <div className="min-w-0">
             <p className="font-mono text-[10px] tracking-[0.45em] text-primary">TALKLOOP</p>
             <h1 className="truncate text-lg font-semibold">{profile?.first_name}</h1>
@@ -253,17 +253,19 @@ function TalkLoopApp() {
               <Pencil className="h-3 w-3 shrink-0" />
             </button>
           </div>
+          <div className="flex shrink-0 items-center" role="group" aria-label="Device controls">
           <ThemeToggle />
           <AlertsToggle />
           <Button
             size="icon"
             variant="ghost"
-            className="h-9 w-9 shrink-0 rounded-full text-muted-foreground md:mt-4 md:w-auto md:gap-2 md:px-3"
+            className="h-9 w-9 shrink-0 rounded-full text-muted-foreground"
             onClick={() => void signOut()}
             aria-label="Sign out"
           >
             <LogOut className="h-4 w-4" />
           </Button>
+          </div>
         </header>
 
         <nav className="mt-6 hidden md:block">

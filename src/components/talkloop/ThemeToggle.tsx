@@ -23,6 +23,7 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
+      className="h-9 w-9 shrink-0 rounded-full"
       onClick={flip}
       aria-label={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
     >

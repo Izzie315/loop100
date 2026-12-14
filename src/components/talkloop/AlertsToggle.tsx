@@ -97,7 +97,7 @@ export function AlertsToggle() {
   };
 
   return (
-    <div className="flex shrink-0 items-center md:mt-4">
+    <div className="flex shrink-0 items-center">
     <Button
       size="icon"
       variant="ghost"

@@ -1,4 +1,5 @@
 import { mediaFormat } from "@/lib/media-format";
+import { indexReactions } from "@/lib/reaction-index";
 import { useNoteScroll } from "@/hooks/useNoteScroll";
 import { notifyParty } from "@/lib/alerts";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -348,6 +349,7 @@ export function GroupThread({
     setBusy(false);
   };
 
+  const reactionIndex = useMemo(() => indexReactions(reactions), [reactions]);
   const listed = useMemo(
     () => notes.filter((n) => !(n.hidden_for ?? []).includes(meId ?? "")),
     [notes, meId],
@@ -493,13 +495,13 @@ export function GroupThread({
           const mine = n.author_id === meId;
           const grouped = REACTIONS.map((r) => ({
             ...r,
-            hits: reactions.filter((x) => x.note_id === n.id && x.reaction === r.key),
+            hits: reactionIndex.get(n.id)?.get(r.key) ?? [],
           })).filter((g) => g.hits.length > 0);
           const hasMedia = (n.media ?? []).length > 0 || Boolean(n.media_url && n.media_kind);
           return (
             <div
               key={n.id}
-              className={cn("flex items-center gap-2", mine ? "justify-end" : "justify-start")}
+              className={cn("tl-note-row flex items-center gap-2", hasMedia && "tl-note-row-media", mine ? "justify-end" : "justify-start")}
               onClickCapture={(e) => {
                 if (!picking) return;
                 e.preventDefault();
@@ -547,7 +549,7 @@ export function GroupThread({
                         items={
                           (n.media ?? []).length > 0
                             ? (n.media ?? [])
-                            : [{ path: n.media_url!, kind: n.media_kind!, seconds: n.media_seconds ?? null }]
+                            : [{ path: n.media_url ?? "", kind: n.media_kind ?? "photo", seconds: n.media_seconds ?? null }]
                         }
                       />
                     </div>
