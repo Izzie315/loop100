@@ -47,3 +47,21 @@ export function addPendingAlert(list: PendingAlert[], alert: PendingAlert) {
 export function removePendingAlert(list: PendingAlert[], alert: PendingAlert) {
   return list.filter((entry) => alertKey(entry) !== alertKey(alert));
 }
+
+/** Retry only this account's alerts, in order; leave failures for the next attempt. */
+export async function retryPendingAlerts(
+  list: PendingAlert[],
+  accountId: string,
+  deliver: (alert: PendingAlert) => Promise<void>,
+  complete: (alert: PendingAlert) => void,
+) {
+  for (const alert of list) {
+    if (alert.accountId !== accountId) continue;
+    try {
+      await deliver(alert);
+      complete(alert);
+    } catch {
+      break;
+    }
+  }
+}

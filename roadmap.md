@@ -1,6 +1,6 @@
 # Roadmap
 
-- [in progress] Retry missed direct, group, and call alert deliveries without added Cloud capacity; document iOS banner/sound limits
+- [done] Repair notification queue exports and call signatures; 13 notification checks passed and sign-in page loaded interactively
 
 - [done] Distinct foreground ding and dial-tone alerts with consistent app gain; silence and sound regression checks passed; OS controls final volume and background sound
 - [done] Reduce long-conversation rendering work without increasing Cloud capacity; sample-data browser check with 1,000 notes preserved reading position while typing

@@ -26,6 +26,19 @@ export function AlertsToggle() {
 
   useEffect(() => {
     if (!profile) return;
+    const resume = () => { void flushAlertQueue(profile.id).catch(() => undefined); };
+    const onVisible = () => { if (document.visibilityState === "visible") resume(); };
+    resume();
+    window.addEventListener("online", resume);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("online", resume);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [profile?.id]);
+
+  useEffect(() => {
+    if (!profile) return;
     let cancelled = false;
     void refreshAlerts(profile.id).then((ready) => { if (!cancelled) setOn(ready); }).catch(() => {
       if (!cancelled) setOn(false);

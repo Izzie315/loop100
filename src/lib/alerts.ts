@@ -3,9 +3,9 @@ import { raiseAlert, testDeviceAlert } from "@/lib/alerts.functions";
 import { alertsSilenced, saveSilence } from "@/lib/alert-preferences";
 import {
   addPendingAlert,
-  alertKey,
   parseAlertOutbox,
   removePendingAlert,
+  retryPendingAlerts,
   type AlertKind,
   type PendingAlert,
 } from "@/lib/alert-outbox";
@@ -123,9 +123,57 @@ export async function silenceAlerts(accountId: string) {
   if (error) throw error;
 }
 
-/** Fire-and-forget: notify the other side(s). Never blocks delivery. */
-export function notifyParty(kind: "note" | "loop" | "call", id: string) {
-  void raiseAlert({ data: { kind, id } }).catch(() => {
-    console.error("TalkLoop alert delivery failed");
-  });
+const OUTBOX_KEY = "tl-alert-outbox";
+let pending: PendingAlert[] = [];
+const flushing = new Map<string, Promise<void>>();
+
+function readPendingAlerts() {
+  try {
+    const saved = parseAlertOutbox(window.localStorage.getItem(OUTBOX_KEY));
+    for (const alert of saved) pending = addPendingAlert(pending, alert);
+  } catch {
+    // Restricted storage still allows retries while this page stays open.
+  }
+  return [...pending];
+}
+
+function savePendingAlerts() {
+  try {
+    window.localStorage.setItem(OUTBOX_KEY, JSON.stringify(pending));
+  } catch {
+    // Keep the in-memory draft if device storage is unavailable.
+  }
+}
+
+/** Resume missed requests without delivering another account's saved alerts. */
+export function flushAlertQueue(accountId: string): Promise<void> {
+  if (typeof window === "undefined" || navigator.onLine === false) return Promise.resolve();
+  const active = flushing.get(accountId);
+  if (active) return active;
+  const run = (async () => {
+    // The snapshot prevents an outage from causing an unbounded retry loop.
+    await retryPendingAlerts(readPendingAlerts(), accountId, async (alert) => {
+      const { data, error } = await supabase.auth.getSession();
+      if (error || data.session?.user.id !== accountId) throw new Error("account-changed");
+      // A resolved ineligible alert (e.g. an ended call) is terminal as well.
+      await raiseAlert({ data: { kind: alert.kind, id: alert.id } });
+    }, (alert) => {
+      pending = removePendingAlert(pending, alert);
+      savePendingAlerts();
+    });
+  })().finally(() => { flushing.delete(accountId); });
+  flushing.set(accountId, run);
+  return run;
+}
+
+/** Queue before requesting the alert; never block the note or call itself. */
+export function notifyParty(kind: AlertKind, id: string, accountId: string) {
+  if (typeof window === "undefined") return;
+  readPendingAlerts();
+  pending = addPendingAlert(pending, { accountId, kind, id });
+  savePendingAlerts();
+  // If another request is running, resume again once its snapshot is finished.
+  const active = flushing.get(accountId);
+  void (active ? active.then(() => flushAlertQueue(accountId)) : flushAlertQueue(accountId))
+    .catch(() => { console.error("TalkLoop alert delivery failed"); });
 }
